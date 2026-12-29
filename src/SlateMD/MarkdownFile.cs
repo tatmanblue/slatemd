@@ -8,6 +8,8 @@ namespace SlateMD;
 
 internal sealed record MarkdownFile(string FilePath, string Source, Encoding Encoding, bool IsReadOnly)
 {
+    public static IReadOnlyList<string> Extensions { get; } = [".md", ".markdown", ".mdown", ".mkd"];
+
     private static readonly MarkdownPipeline pipeline = new MarkdownPipelineBuilder()
         .DisableHtml()
         .UseAutoIdentifiers(AutoIdentifierOptions.GitHub)

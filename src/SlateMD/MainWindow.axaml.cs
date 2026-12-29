@@ -1,3 +1,4 @@
+using System.Xml;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -6,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.Styling;
 using AvaloniaEdit.Highlighting;
+using AvaloniaEdit.Highlighting.Xshd;
 using Markdig.Syntax;
 
 namespace SlateMD;
@@ -55,7 +57,13 @@ public sealed partial class MainWindow : Window
         {
             Editor.FontFamily = FontFamily;
         }
-        Editor.SyntaxHighlighting = HighlightingManager.Instance.GetDefinition("MarkDown");
+        // Each window colors its own syntax rules. The built-in definition is shared.
+        using (Stream definition = typeof(HighlightingManager).Assembly
+            .GetManifestResourceStream("AvaloniaEdit.Highlighting.Resources.MarkDown-Mode.xshd")!)
+        using (XmlReader reader = XmlReader.Create(definition))
+        {
+            Editor.SyntaxHighlighting = HighlightingLoader.Load(reader, HighlightingManager.Instance);
+        }
         Editor.TextArea.TextView.Margin = new Thickness(10, 0, 0, 0);
         palette = new ThemePalette(Resources);
         ApplyTheme(preferences.Theme);

@@ -10,7 +10,7 @@ public sealed partial class MainWindow
 {
     private static readonly FilePickerFileType markdown = new("Markdown")
     {
-        Patterns = ["*.md", "*.markdown", "*.mdown", "*.mkd"]
+        Patterns = MarkdownFile.Extensions.Select(extension => "*" + extension).ToArray()
     };
 
     private bool busy;
@@ -18,6 +18,43 @@ public sealed partial class MainWindow
     private bool externalChange;
 
     internal Task InitialLoad { get; private set; } = Task.CompletedTask;
+
+    internal static async Task<MainWindow> OpenFromShellAsync(IReadOnlyList<Window> windows, string path,
+        string? settingsPath, bool readOnly = false)
+    {
+        // Finder may deliver an open event while the startup window is still loading.
+        MainWindow? first = windows.OfType<MainWindow>().FirstOrDefault();
+        if (first is not null)
+        {
+            await first.InitialLoad;
+        }
+
+        MainWindow? existing = windows.OfType<MainWindow>().FirstOrDefault(window =>
+            window.session.Path is string current && MarkdownFile.SamePath(current, path));
+        if (existing is not null)
+        {
+            if (existing.WindowState == WindowState.Minimized)
+            {
+                existing.WindowState = WindowState.Normal;
+            }
+            existing.Activate();
+            return existing;
+        }
+
+        // Only the bundled welcome page can be replaced without disturbing a document.
+        if (first is { IsVisible: true, busy: false } && first.session.Path == MarkdownFile.WelcomePath
+            && !first.session.IsDirty)
+        {
+            await first.OpenAsync(path, readOnly);
+            first.Activate();
+            return first;
+        }
+
+        MainWindow next = new(path, settingsPath, readOnly);
+        next.Show();
+        await next.InitialLoad;
+        return next;
+    }
 
     protected override void OnOpened(EventArgs e)
     {

@@ -90,7 +90,14 @@ fi
 mv "$app" "$destination"
 if [[ $runtime == win-* ]]; then
     create-shortcut "$(cygpath -aw "$destination/$executable")" "$(cygpath -aw "$shortcut")"
+    "$destination/$executable" --register-file-types || die "Could not register SlateMD in Open with."
     echo "Installed in $destination. Open SlateMD from the Start menu."
 else
+    # Refresh this bundle's document declarations without setting a default handler.
+    registrar=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+    if [[ -x $registrar ]]; then
+        "$registrar" -f "$destination" || echo "Open SlateMD once in Finder to refresh Open With." >&2
+    fi
     echo "Installed in $destination. Open SlateMD from Finder."
 fi
+echo "Use Open With to choose SlateMD. Your default apps have not been changed."

@@ -5,6 +5,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../SlateMD/Assets/Info.plist" Link="Info.plist" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../SlateMD/SlateMD.csproj" />
     <PackageReference Include="Avalonia.Headless.XUnit" Version="12.1.6" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />

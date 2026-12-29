@@ -41,9 +41,32 @@ The installer selects the current architecture and publishes a self-contained Re
 
 To install a build you already have in `artifacts/<runtime>/`, use `bash scripts/install.sh --no-build`. This skips the SDK step. Keep the repository's scripts and `src/SlateMD/Assets/` alongside the artifacts.
 
-**Update** by closing SlateMD and rerunning the installer. It replaces the installed app directory, so keep your own documents elsewhere.
+**Update** by closing SlateMD and rerunning the installer. It replaces the installed app directory, so keep your own documents elsewhere. If you installed an earlier version, run the installer again to register the file types.
 
-**Uninstall** by deleting the app directory listed above. On Windows, also delete the SlateMD shortcut in the Start menu. You can find it by pressing Win+R and entering `shell:programs`.
+### Open Markdown files from Explorer or Finder
+
+The installer offers SlateMD for `.md`, `.markdown`, `.mdown` and `.mkd` files. It leaves your current default app choice alone, including during updates. Running or publishing a standalone build does not register it.
+
+| Platform | Open once | Set or change the default |
+| --- | --- | --- |
+| Windows | Right-click a file and choose **Open with → SlateMD**. If asked, choose **Just once**. | Go to **Settings → Apps → Default apps**, search for the extension (such as `.md`) and choose your preferred app. Repeat for each extension you want to change. |
+| macOS | In Finder, Control-click a file and choose **Open With → SlateMD**. | Select the file in Finder, press **Command+I**, choose your preferred app under **Open with** and click **Change All**. This applies to files of the same type. |
+
+You can change your mind at any time using the same steps. See [Windows default apps](https://support.microsoft.com/en-us/windows/apps/change-default-apps-in-windows) and [choosing an app on Mac](https://support.apple.com/guide/mac-help/mh35597/mac).
+
+Files opened from the desktop get their own windows. A Finder request can reuse the welcome window or bring an existing document forward. Unsaved edits stay in the original window.
+
+### Uninstall
+
+If SlateMD is your default and you want a particular replacement, select that app first. Close SlateMD.
+
+- **Windows** — In Git Bash, run the following command before deleting the installed folder. It removes SlateMD's registration for your account. Delete the SlateMD shortcut from the Start menu as well. Press Win+R and enter `shell:programs` to find it.
+
+  ```bash
+  "$(cygpath -u "$LOCALAPPDATA")/Programs/SlateMD/SlateMD.exe" --unregister-file-types
+  ```
+
+- **macOS** — Move `~/Applications/SlateMD.app` to the Trash.
 
 ## Run from source
 
