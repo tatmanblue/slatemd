@@ -1,0 +1,21 @@
+root = true
+
+[*.cs]
+csharp_style_var_for_built_in_types = false:error
+csharp_style_var_when_type_is_apparent = false:error
+csharp_style_var_elsewhere = false:error
+dotnet_diagnostic.IDE0008.severity = error
+
+dotnet_naming_rule.field_names.symbols = fields
+dotnet_naming_rule.field_names.style = field_name
+dotnet_naming_rule.field_names.severity = warning
+dotnet_naming_symbols.fields.applicable_kinds = field
+dotnet_naming_style.field_name.capitalization = camel_case
+
+dotnet_naming_rule.constants.symbols = constants
+dotnet_naming_rule.constants.style = upper_snake
+dotnet_naming_rule.constants.severity = warning
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_style.upper_snake.capitalization = all_upper
+dotnet_naming_style.upper_snake.word_separator = _

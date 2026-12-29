@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SlateMD/SlateMD.csproj" />
+  <Project Path="SlateMD.Tests/SlateMD.Tests.csproj" />
+</Solution>
