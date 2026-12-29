@@ -3,6 +3,27 @@ set -euo pipefail
 
 die() { echo "SlateMD: $*" >&2; exit 1; }
 
+refresh_spotlight() {
+    # Request indexing at the final path, after moving out of the hidden staging folder.
+    if command -v mdimport >/dev/null; then
+        mdimport -i "$destination" || echo "Spotlight could not import $destination." >&2
+    fi
+
+    # The import is asynchronous. Only count the installed copy, even during an update.
+    if command -v mdfind >/dev/null; then
+        local attempt
+        for attempt in 1 2 3 4; do
+            if mdfind -onlyin "$parent" 'kMDItemCFBundleIdentifier == "com.github.tatmanblue.slatemd"' |
+                grep -Fx "$destination" >/dev/null; then
+                echo "Spotlight indexed SlateMD. Press Command+Space and type SlateMD."
+                return
+            fi
+            if [[ $attempt -lt 4 ]]; then sleep 1; fi
+        done
+    fi
+    echo "Could not confirm Spotlight indexing yet. If SlateMD stays missing, check Spotlight settings and Search Privacy."
+}
+
 if [[ $# -gt 1 || (${1:-} != --no-build && $# -gt 0) ]]; then
     echo "Usage: bash scripts/install.sh [--no-build]"
     echo "Use --no-build to install an existing publish from artifacts/."
@@ -75,8 +96,8 @@ if [[ $runtime == osx-* ]]; then
     chmod +x "$app/Contents/MacOS/SlateMD"
     touch "$app/$marker"
     plutil -lint "$app/Contents/Info.plist"
-    codesign --force --sign - "$app"
-    codesign --verify "$app"
+    codesign --force --sign - "$app" || die "Signing failed. SlateMD was not installed."
+    codesign --verify "$app" || die "Signature verification failed. SlateMD was not installed."
 else
     app="$stage/SlateMD"
     mkdir -p "$app" "$menu"
@@ -93,11 +114,14 @@ if [[ $runtime == win-* ]]; then
     "$destination/$executable" --register-file-types || die "Could not register SlateMD in Open with."
     echo "Installed in $destination. Open SlateMD from the Start menu."
 else
+    echo "Installed in $destination."
+    echo "To open it directly, run this command in Terminal."
+    echo '  open "$HOME/Applications/SlateMD.app"'
     # Refresh this bundle's document declarations without setting a default handler.
     registrar=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
     if [[ -x $registrar ]]; then
         "$registrar" -f "$destination" || echo "Open SlateMD once in Finder to refresh Open With." >&2
     fi
-    echo "Installed in $destination. Open SlateMD from Finder."
+    refresh_spotlight
 fi
 echo "Use Open With to choose SlateMD. Your default apps have not been changed."

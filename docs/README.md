@@ -35,13 +35,23 @@ bash scripts/install.sh
 | Platform | Install location | How to launch |
 | --- | --- | --- |
 | Windows | `%LOCALAPPDATA%\Programs\SlateMD` | Search for **SlateMD** in the Start menu |
-| macOS | `~/Applications/SlateMD.app` | Open **SlateMD** in your home folder's Applications directory in Finder |
+| macOS | `~/Applications/SlateMD.app` | Press **Command+Space** and type **SlateMD**, or open it in your home folder's Applications directory in Finder |
 
 The installer selects the current architecture and publishes a self-contained Release build. It runs under your account and leaves your default Markdown app unchanged. Windows uses the `create-shortcut` tool included with Git for Windows. On macOS the installer applies a local ad hoc signature to the app bundle. The bundle is intended for local use and hasn't been notarized by Apple.
 
 To install a build you already have in `artifacts/<runtime>/`, use `bash scripts/install.sh --no-build`. This skips the SDK step. Keep the repository's scripts and `src/SlateMD/Assets/` alongside the artifacts.
 
 **Update** by closing SlateMD and rerunning the installer. It replaces the installed app directory, so keep your own documents elsewhere. If you installed an earlier version, run the installer again to register the file types.
+
+### If SlateMD is missing from Spotlight
+
+The Mac installer asks Spotlight to index the installed app and checks for it for a few seconds. You can launch SlateMD immediately from Terminal.
+
+```bash
+open "$HOME/Applications/SlateMD.app"
+```
+
+If Terminal says the app does not exist, rerun `bash scripts/install.sh` from the repository root and check the output for a build or signing error. If the app opens, allow time for indexing. If it still doesn't appear, check **System Settings → Spotlight** for app results and [Search Privacy exclusions](https://support.apple.com/guide/mac-help/mchl1bb43b84/mac) covering your home folder or its Applications folder. The installer leaves your Spotlight settings unchanged.
 
 ### Open Markdown files from Explorer or Finder
 
