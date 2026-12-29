@@ -1,30 +1,34 @@
 # Welcome to SlateMD
 
-SlateMD is a read-only Markdown viewer. Open a file to start reading, or explore this guide to see how your documents will look.
+Read and edit Markdown in the same window. Choose **New** for a blank page, **Open** for an existing file, or drop a document anywhere in SlateMD.
 
-> **Quick tip** — Drop a Markdown file anywhere in this window to open it.
+> **Try it out** — This guide is read-only. Choose **Save as…** to make an editable copy, then switch to **Split**.
 
-## Reading a document
+## Reading and editing
 
-Use the **Outline** on the left to jump between headings. The highlighted section follows you as you scroll. You can hide the panel with the sidebar button for more reading space.
+Choose **Read** for a rendered page or **Source** to edit the original Markdown. In **Split**, drag the divider to resize the panes. The preview follows your edits after a short pause.
 
-Change the text size with the zoom controls above. Select the percentage to return to `100%`.
+Select a heading in the **Outline** to jump to it. Use the controls below the document to zoom, or select the percentage to reset the size.
 
 ## Keyboard shortcuts
 
 | Action | Windows and Linux | macOS |
 | --- | --- | --- |
+| New document | Ctrl + N | ⌘ + N |
 | Open a file | Ctrl + O | ⌘ + O |
+| Save | Ctrl + S | ⌘ + S |
+| Save as | Ctrl + Shift + S | ⌘ + Shift + S |
+| Read, Source, Split | Ctrl + 1, 2, 3 | ⌘ + 1, 2, 3 |
+| Bold, italic, link | Ctrl + B, I, K | ⌘ + B, I, K |
+| Find | Ctrl + F | ⌘ + F |
+| Replace | Ctrl + H | ⌘ + Option + F |
 | Reload from disk | Ctrl + R | ⌘ + R |
-| Zoom in | Ctrl + Plus | ⌘ + Plus |
-| Zoom out | Ctrl + Minus | ⌘ + Minus |
-| Reset zoom | Ctrl + 0 | ⌘ + 0 |
 
 ## Markdown examples
 
 ### Text and lists
 
-Mix **bold**, *italics*, ~~strikethrough~~ and `inline code` in a paragraph. A checklist keeps track of work in a project note.
+Mix **bold**, *italics*, ~~strikethrough~~ and `inline code`. Press Enter at the end of a list item to continue the list. Press Enter on an empty item to finish.
 
 - [x] Draft the introduction
 - [x] Add a table of contents
@@ -43,6 +47,6 @@ Console.WriteLine(message);
 
 Follow a heading link to [return to the top](#welcome-to-slatemd), or use the outline to revisit the [keyboard shortcuts](#keyboard-shortcuts).
 
-## Read-only mode
+## Saving your work
 
-SlateMD leaves the file unchanged. To update a document, edit it in another app and use the reload button next to the filename to see the new version.
+A dot beside the filename marks unsaved changes. Switching modes keeps them in memory. Choose **Save** to write your edits to disk. If another app changed the file, you can save a separate copy, cancel, or overwrite it.

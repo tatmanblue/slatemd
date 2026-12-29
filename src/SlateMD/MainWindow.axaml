@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
+        xmlns:edit="using:AvaloniaEdit"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="SlateMD.MainWindow" Title="SlateMD" Icon="/Assets/SlateMD.ico"
-        Width="1100" Height="780" MinWidth="640" MinHeight="420"
+        Width="1200" Height="780" MinWidth="640" MinHeight="420"
         WindowStartupLocation="CenterScreen"
         Background="White" Foreground="#1C263C"
         FontFamily="avares://Avalonia.Fonts.Inter/Assets#Inter" FontSize="14">
@@ -53,57 +54,100 @@
       <Setter Property="Height" Value="22" />
       <Setter Property="Background" Value="#DEE3ED" />
     </Style>
+    <Style Selector="Button.mode">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="13,6" />
+    </Style>
+    <Style Selector="Button.mode.current">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="Foreground" Value="#4141B5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.tool">
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="9,4" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button.tool.current">
+      <Setter Property="Foreground" Value="#4141B5" />
+      <Setter Property="Background" Value="#E6E7FF" />
+    </Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="#8993A5" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
   </Window.Styles>
 
-  <Grid RowDefinitions="Auto,Auto,*,Auto">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
     <Border BorderBrush="#DFE4ED" BorderThickness="0,0,0,1" Padding="20,12">
       <Grid ColumnDefinitions="Auto,*,Auto">
         <StackPanel Orientation="Horizontal" Spacing="10">
-          <Canvas Width="30" Height="30" VerticalAlignment="Center">
+          <Canvas x:Name="Logo" Width="30" Height="30" VerticalAlignment="Center">
             <Path Fill="#ADB3FA" Data="M0,20 L15,12 L30,20 L15,28 Z" />
             <Path Fill="#7E84EA" Data="M0,14.5 L15,6.5 L30,14.5 L15,22.5 Z" />
             <Path Fill="#4F50CD" Data="M0,9 L15,1 L30,9 L15,17 Z" />
           </Canvas>
-          <TextBlock Text="SlateMD" FontWeight="Bold" FontSize="19" LetterSpacing="-0.5" VerticalAlignment="Center"/>
-          <Border Classes="divider" Margin="10,0,2,0" />
+          <TextBlock x:Name="Wordmark" Text="SlateMD" FontWeight="Bold" FontSize="19" LetterSpacing="-0.5" VerticalAlignment="Center"/>
+          <Border x:Name="BrandDivider" Classes="divider" Margin="10,0,2,0" />
           <Button Click="ToggleOutline" ToolTip.Tip="Toggle outline" AutomationProperties.Name="Toggle outline">
             <Path Classes="icon" Data="M3,2 H15 Q17,2 17,4 V14 Q17,16 15,16 H3 Q1,16 1,14 V4 Q1,2 3,2 Z M6,2 V16" />
           </Button>
+          <Button Click="NewDocument" Content="New" ToolTip.Tip="New document" />
+          <Button x:Name="OpenButton" Click="ChooseFile" Content="Open" ToolTip.Tip="Open file" />
+          <Button x:Name="SaveButton" Classes="open" Click="Save" Content="Save" />
+          <Button Click="SaveAs" Content="Save as…" />
         </StackPanel>
-        <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" HorizontalAlignment="Center" ColumnSpacing="6" Margin="6,0">
-          <Path Classes="icon" Stroke="#77839B" Data="M3,1 H10 L15,6 V17 H3 Z M10,1 V6 H15 M6,10 H12 M6,13 H10" />
+        <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" HorizontalAlignment="Center" ColumnSpacing="3" Margin="3,0">
+          <Ellipse x:Name="DirtyDot" IsVisible="False" Width="8" Height="8" Fill="#595ADD" ToolTip.Tip="Unsaved changes" />
           <TextBlock Grid.Column="1" x:Name="FileLabel" MaxWidth="240" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
           <Button Grid.Column="2" x:Name="ReloadButton" Click="Reload" ToolTip.Tip="Reload from disk" AutomationProperties.Name="Reload from disk">
             <Path Classes="icon" Data="M16,7 A7,7 0 1 0 15,13 M16,2 V7 H11" />
           </Button>
         </Grid>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
-          <Button x:Name="ZoomOutButton" Click="ZoomOut" ToolTip.Tip="Zoom out" AutomationProperties.Name="Zoom out">
-            <Path Classes="icon" Data="M3,9 H15" />
-          </Button>
-          <Button x:Name="ZoomLabel" Click="ResetZoom" Content="100%" FontSize="13" Width="56" ToolTip.Tip="Reset zoom" />
-          <Button x:Name="ZoomInButton" Click="ZoomIn" ToolTip.Tip="Zoom in" AutomationProperties.Name="Zoom in">
-            <Path Classes="icon" Data="M3,9 H15 M9,3 V15" />
-          </Button>
-          <Border Classes="divider" Margin="10,0,16,0" />
-          <Button Classes="open" Click="ChooseFile" AutomationProperties.Name="Open file">
-            <StackPanel Orientation="Horizontal" Spacing="9">
-              <Path Classes="icon" Stroke="White" Data="M1,15 V3 H7 L9,5 H16 V8 M1,15 L4,8 H17 L14,15 Z" />
-              <TextBlock Text="Open file" FontWeight="SemiBold" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
-        </StackPanel>
+        <Border Grid.Column="2" Background="#EEF0F7" CornerRadius="9" Padding="3">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="mode" x:Name="ReadButton" Click="ChangeMode" Content="Read" />
+            <Button Classes="mode" x:Name="SourceButton" Click="ChangeMode" Content="Source" />
+            <Button Classes="mode" x:Name="SplitButton" Click="ChangeMode" Content="Split" />
+          </StackPanel>
+        </Border>
       </Grid>
     </Border>
 
-    <Border Grid.Row="1" x:Name="ErrorPanel" IsVisible="False" Background="#FFF1E8" Padding="20,5">
+    <Border Grid.Row="1" x:Name="EditorTools" IsVisible="False" Padding="14,6" Background="#FAFBFE"
+            BorderBrush="#DFE4ED" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+          <Button Classes="tool" Click="FindText" Content="Find" />
+          <Button Classes="tool" x:Name="ReplaceButton" Click="FindText" Content="Replace" />
+          <Button Classes="tool" x:Name="FontButton" Click="ToggleFont" Content="Mono" ToolTip.Tip="Use a monospaced font" />
+          <Button Classes="tool" x:Name="WrapButton" Click="ToggleWrap" Content="Wrap" ToolTip.Tip="Wrap long lines" />
+          <Button Classes="tool" x:Name="NumbersButton" Click="ToggleNumbers" Content="Lines" ToolTip.Tip="Show line numbers" />
+        </StackPanel>
+        <TextBlock x:Name="ProtectedHint" DockPanel.Dock="Left" VerticalAlignment="Center"
+                   Foreground="#56657F" Text="Use Save as… to edit a copy" FontSize="13" />
+        <StackPanel x:Name="EditActions" Orientation="Horizontal" Spacing="3">
+          <Button Classes="tool" Click="Undo" Content="Undo" />
+          <Button Classes="tool" Click="Redo" Content="Redo" />
+          <Border Classes="divider" Margin="6,0" />
+          <Button Classes="tool" Click="Format" Tag="**" Content="B" FontWeight="Bold" ToolTip.Tip="Bold" />
+          <Button Classes="tool" Click="Format" Tag="*" Content="I" FontStyle="Italic" FontFamily="Georgia, Times New Roman, serif" FontSize="15" ToolTip.Tip="Italic" />
+          <Button Classes="tool" Click="Format" Tag="code" Content="&lt;/&gt;" ToolTip.Tip="Inline code" />
+          <Button Classes="tool" Click="Format" Tag="link" Content="Link" ToolTip.Tip="Insert link" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Row="2" x:Name="ErrorPanel" IsVisible="False" Background="#FFF1E8" Padding="20,5">
       <DockPanel>
         <Button DockPanel.Dock="Right" Click="DismissError" Content="Dismiss" />
         <TextBlock x:Name="ErrorMessage" Foreground="#923812" VerticalAlignment="Center" TextWrapping="Wrap" />
       </DockPanel>
     </Border>
 
-    <Grid Grid.Row="2" ColumnDefinitions="Auto,*">
+    <Grid Grid.Row="3" ColumnDefinitions="Auto,*">
       <Border x:Name="Sidebar" Background="#F7F8FC" BorderBrush="#E1E6EF" BorderThickness="0,0,1,0" Width="232">
         <Grid RowDefinitions="Auto,*">
           <TextBlock Margin="24,28,0,14" Text="OUTLINE" LetterSpacing="1.6" FontWeight="SemiBold" Foreground="#68748B" FontSize="11" />
@@ -112,21 +156,40 @@
           </ScrollViewer>
         </Grid>
       </Border>
-      <ScrollViewer x:Name="Reader" Grid.Column="1" HorizontalScrollBarVisibility="Disabled" ScrollChanged="ReaderScrolled">
-        <Border Padding="42,40,42,80">
-          <LayoutTransformControl x:Name="Page" MaxWidth="740" />
-        </Border>
-      </ScrollViewer>
+      <Grid Grid.Column="1" x:Name="Panes" ColumnDefinitions="0,Auto,*">
+        <edit:TextEditor x:Name="Editor" IsVisible="False" ShowLineNumbers="True" WordWrap="True"
+                         Background="#FBFCFF" Foreground="#263651" LineNumbersForeground="#8793A9"
+                         FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"
+                         Padding="10,20,14,20" FontSize="15" />
+        <GridSplitter x:Name="Divider" Grid.Column="1" IsVisible="False" Width="5" Background="#E0E4EF"
+                      ResizeDirection="Columns" HorizontalAlignment="Stretch" />
+        <ScrollViewer x:Name="Reader" Grid.Column="2" HorizontalScrollBarVisibility="Disabled" ScrollChanged="ReaderScrolled">
+          <Border x:Name="PageMargin" Padding="42,40,42,80">
+            <LayoutTransformControl x:Name="Page" MaxWidth="740" />
+          </Border>
+        </ScrollViewer>
+      </Grid>
     </Grid>
 
-    <Border Grid.Row="3" Padding="22,8" BorderBrush="#DFE4ED" BorderThickness="0,1,0,0">
-      <DockPanel TextElement.FontSize="12" TextElement.Foreground="#68748B">
-        <StackPanel Orientation="Horizontal" Spacing="7">
-          <Path Classes="icon" Stroke="#68748B" Width="14" Height="14" StrokeThickness="1.3"
-                Data="M2,6 H12 V13 H2 Z M4,6 V4 A3,3 0 0 1 10,4 V6 M7,9 V10"/>
-          <TextBlock Text="Read-only" />
+    <Border Grid.Row="4" Padding="18,4" BorderBrush="#DFE4ED" BorderThickness="0,1,0,0">
+      <DockPanel TextElement.FontSize="12" TextElement.Foreground="#596982">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <TextBlock x:Name="ProgressLabel" VerticalAlignment="Center" Margin="0,0,14,0" />
+          <Border Classes="divider" Margin="0,0,6,0" />
+          <Button Classes="tool" x:Name="ZoomOutButton" Click="ZoomOut" ToolTip.Tip="Zoom out" AutomationProperties.Name="Zoom out">
+            <Path Classes="icon" Data="M3,9 H15" />
+          </Button>
+          <Button Classes="tool" x:Name="ZoomLabel" Click="ResetZoom" Content="100%" FontSize="13" Width="60" ToolTip.Tip="Reset zoom" />
+          <Button Classes="tool" x:Name="ZoomInButton" Click="ZoomIn" ToolTip.Tip="Zoom in" AutomationProperties.Name="Zoom in">
+            <Path Classes="icon" Data="M3,9 H15 M9,3 V15" />
+          </Button>
         </StackPanel>
-        <TextBlock HorizontalAlignment="Right" x:Name="ProgressLabel" />
+        <StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+          <TextBlock x:Name="StatusLabel" />
+          <TextBlock x:Name="CaretLabel" />
+          <TextBlock x:Name="EncodingLabel" />
+          <TextBlock x:Name="WordCount" />
+        </StackPanel>
       </DockPanel>
     </Border>
   </Grid>

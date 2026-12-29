@@ -22,7 +22,9 @@ public sealed class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow(desktop.Args?.FirstOrDefault());
+            string[] args = desktop.Args ?? [];
+            desktop.MainWindow = new MainWindow(args.FirstOrDefault(arg => arg != "--read-only"),
+                EditorPreferences.DefaultPath, args.Contains("--read-only"));
         }
 
         base.OnFrameworkInitializationCompleted();

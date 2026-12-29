@@ -15,7 +15,7 @@ using Table = Markdig.Extensions.Tables.Table;
 
 namespace SlateMD;
 
-internal sealed record Section(int Level, string Title, string? Anchor, Control Heading);
+internal sealed record Section(int Level, string Title, string? Anchor, Control Heading, int Line);
 
 internal sealed class MarkdownView(Action<string> followLink)
 {
@@ -30,6 +30,14 @@ internal sealed class MarkdownView(Action<string> followLink)
     private static readonly Cursor textCursor = new(StandardCursorType.Ibeam);
 
     public List<Section> Sections { get; } = [];
+
+    public void CollectHeadings(MarkdownDocument document)
+    {
+        foreach (HeadingBlock block in document.Descendants<HeadingBlock>())
+        {
+            Heading(block, false);
+        }
+    }
 
     public Control Render(MarkdownDocument document)
     {
@@ -80,7 +88,7 @@ internal sealed class MarkdownView(Action<string> followLink)
         title.FontWeight = FontWeight.Bold;
         title.Foreground = ink;
         title.Margin = new Thickness(0, first ? 0 : 14, 0, 0);
-        Sections.Add(new Section(block.Level, title.Inlines?.Text ?? "", block.GetAttributes().Id, title));
+        Sections.Add(new Section(block.Level, title.Inlines?.Text ?? "", block.GetAttributes().Id, title, block.Line + 1));
         return title;
     }
 

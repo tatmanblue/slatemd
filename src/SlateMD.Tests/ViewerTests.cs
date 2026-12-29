@@ -32,7 +32,7 @@ public sealed class ViewerTests
             DateTime modified = File.GetLastWriteTimeUtc(path);
             await using FileStream shared = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             MarkdownFile result = await MarkdownFile.OpenAsync(path, token);
-            Assert.IsType<HeadingBlock>(result.Document[0]);
+            Assert.IsType<HeadingBlock>(MarkdownFile.Parse(result.Source)[0]);
             Assert.Equal("# Résumé\n\nHello, 世界!", await File.ReadAllTextAsync(path, token));
             Assert.Equal(modified, File.GetLastWriteTimeUtc(path));
         }

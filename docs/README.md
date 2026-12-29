@@ -1,8 +1,24 @@
 # SlateMD
 
-SlateMD opens local Markdown files in a read-only desktop window on Windows, macOS and Linux. It uses Avalonia for the interface and Markdig for parsing.
+SlateMD is a Markdown editor and viewer for Windows, macOS and Linux. It uses Avalonia, AvaloniaEdit and Markdig.
 
-![The document outline and reading area in SlateMD](SlateMD.png)
+![SlateMD in Split mode with the source and preview side by side](SlateMD.png)
+
+## Editing a document
+
+Choose **New** or **Open**, or drop a Markdown file onto the window. The bundled [welcome guide](Welcome.md) is read-only. Use **Save as…** to work on your own copy.
+
+| Mode | Shortcut | What you can do |
+| --- | --- | --- |
+| Read | Ctrl/Cmd + 1 | Browse the rendered document and select text. |
+| Source | Ctrl/Cmd + 2 | Edit the original Markdown with syntax highlighting, undo and redo. |
+| Split | Ctrl/Cmd + 3 | Edit beside a preview that updates after a 300 ms pause. Drag the divider to resize the panes. |
+
+Select a heading in the outline to navigate. Split scrolling follows the relative position in each pane, so long code blocks and tables can cause some drift. The editor toolbar has formatting, find and replace, font, line number and word wrap controls. Use the footer to adjust zoom. SlateMD remembers layout preferences in `SlateMD/settings.json` under your account's local application data directory.
+
+**Save** writes the source text with its original encoding and line endings. Supported inputs include UTF-8 with or without a byte order mark and UTF-16 or UTF-32 with one. New documents use UTF-8 without a byte order mark. Existing mixed line endings are retained. Markdown formatting is never regenerated from the preview.
+
+Changes stay in memory until you save. When closing, opening, reloading or starting a new file, you can save, discard changes or cancel. SlateMD checks for external edits when the window regains focus and before replacing the original file. If a conflict occurs you can keep both versions with **Save a copy**. Read-only files and symbolic links require saving under another name.
 
 ## Install as a desktop app
 
@@ -34,13 +50,17 @@ dotnet build src/SlateMD.slnx
 dotnet run --project src/SlateMD
 ```
 
-The default document is the [welcome guide](Welcome.md). Use **Open file**, drop a file onto the window, or pass a path at startup.
+The default document is the [welcome guide](Welcome.md). Use **Open**, drop a file onto the window, or pass a path at startup.
 
 ```sh
 dotnet run --project src/SlateMD -- "docs/README.md"
 ```
 
-SlateMD reads a snapshot and closes the file. Select text to copy it. Use **Reload** to see edits saved by another application. A failed reload leaves the previous document on screen.
+To protect a file throughout the session, pass `--read-only`. You can still view the source or save a copy.
+
+```sh
+dotnet run --project src/SlateMD -- --read-only "docs/README.md"
+```
 
 ## Markdown support
 
@@ -59,7 +79,7 @@ The solution and both projects live in `src/`. The build selects the latest stab
 dotnet test src/SlateMD.slnx --configuration Release
 ```
 
-The tests cover file access, rendering and navigation using Avalonia's headless platform.
+The tests cover file preservation, conflict handling, keyboard input, editing, rendering and navigation using Avalonia's headless platform.
 
 ## Publish
 
