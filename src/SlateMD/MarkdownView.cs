@@ -17,14 +17,8 @@ namespace SlateMD;
 
 internal sealed record Section(int Level, string Title, string? Anchor, Control Heading, int Line);
 
-internal sealed class MarkdownView(Action<string> followLink)
+internal sealed class MarkdownView(Action<string> followLink, ThemePalette palette)
 {
-    private static readonly IBrush ink = Brush.Parse("#19243B");
-    private static readonly IBrush body = Brush.Parse("#38465D");
-    private static readonly IBrush accent = Brush.Parse("#4F50CD");
-    private static readonly IBrush line = Brush.Parse("#DFE4ED");
-    private static readonly IBrush tint = Brush.Parse("#F1F2FF");
-    private static readonly IBrush shade = Brush.Parse("#F5F7FB");
     private static readonly FontFamily monospace = new("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
     private static readonly Cursor linkCursor = new(StandardCursorType.Hand);
     private static readonly Cursor textCursor = new(StandardCursorType.Ibeam);
@@ -44,7 +38,7 @@ internal sealed class MarkdownView(Action<string> followLink)
         StackPanel page = Blocks(document);
         if (page.Children.Count == 0)
         {
-            page.Children.Add(new TextBlock { Text = "This document is empty.", Foreground = body });
+            page.Children.Add(new TextBlock { Text = "This document is empty.", Foreground = palette["Body"] });
         }
         return page;
     }
@@ -60,11 +54,11 @@ internal sealed class MarkdownView(Action<string> followLink)
                 CodeBlock code => Code(code),
                 QuoteBlock quote => new Border
                 {
-                    Background = tint, BorderBrush = accent, BorderThickness = new Thickness(3, 0, 0, 0),
+                    Background = palette["QuotePaper"], BorderBrush = palette["Accent"], BorderThickness = new Thickness(3, 0, 0, 0),
                     CornerRadius = new CornerRadius(2, 8, 8, 2), Padding = new Thickness(18, 13),
                     Child = Blocks(quote)
                 },
-                ThematicBreakBlock => new Border { Background = line, Height = 1 },
+                ThematicBreakBlock => new Border { Background = palette["Rule"], Height = 1 },
                 ListBlock list => List(list),
                 Table table => TableView(table),
                 ContainerBlock nested => Blocks(nested),
@@ -86,18 +80,18 @@ internal sealed class MarkdownView(Action<string> followLink)
         title.LineHeight = title.FontSize * 1.28;
         title.LetterSpacing = -0.45;
         title.FontWeight = FontWeight.Bold;
-        title.Foreground = ink;
+        title.Foreground = palette["Ink"];
         title.Margin = new Thickness(0, first ? 0 : 14, 0, 0);
         Sections.Add(new Section(block.Level, title.Inlines?.Text ?? "", block.GetAttributes().Id, title, block.Line + 1));
         return title;
     }
 
-    private static Border Code(CodeBlock code) => new()
+    private Border Code(CodeBlock code) => new()
     {
-        Background = ink, CornerRadius = new CornerRadius(9), Padding = new Thickness(20, 16),
+        Background = palette["CodePaper"], CornerRadius = new CornerRadius(9), Padding = new Thickness(20, 16),
         Child = new SelectableTextBlock
         {
-            Text = code.Lines.ToString(), Foreground = Brushes.White, FontFamily = monospace,
+            Text = code.Lines.ToString(), Foreground = palette["CodeText"], FontFamily = monospace,
             FontSize = 14, LineHeight = 23, TextWrapping = TextWrapping.Wrap
         }
     };
@@ -110,16 +104,35 @@ internal sealed class MarkdownView(Action<string> followLink)
         {
             DockPanel row = new();
             TaskList? task = (item.FirstOrDefault() as ParagraphBlock)?.Inline?.FirstChild as TaskList;
-            row.Children.Add(new TextBlock
+            row.Children.Add(task is not null ? TaskMarker(task.Checked) : new TextBlock
             {
-                Text = task is not null ? (task.Checked ? "☑" : "☐") : list.IsOrdered ? $"{number++}." : "•",
-                FontSize = 16, LineHeight = 26, Foreground = accent, MinWidth = 26,
+                Text = list.IsOrdered ? $"{number++}." : "•",
+                FontSize = 16, LineHeight = 26, Foreground = palette["Accent"], MinWidth = 26,
                 Margin = new Thickness(0, 0, 4, 0), TextAlignment = TextAlignment.Center
             });
             row.Children.Add(Blocks(item, 6));
             items.Children.Add(row);
         }
         return items;
+    }
+
+    private Border TaskMarker(bool complete)
+    {
+        Border marker = new()
+        {
+            Width = 15, Height = 15, Margin = new Thickness(6, 6, 9, 0), VerticalAlignment = VerticalAlignment.Top,
+            CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), BorderBrush = palette["Primary"],
+            Background = complete ? palette["Primary"] : Brushes.Transparent
+        };
+        if (complete)
+        {
+            marker.Child = new Avalonia.Controls.Shapes.Path
+            {
+                Data = Geometry.Parse("M2,6 L5,9 L11,3"), Stroke = palette["OnPrimary"], StrokeThickness = 1.6
+            };
+        }
+        Avalonia.Automation.AutomationProperties.SetName(marker, complete ? "Completed" : "Incomplete");
+        return marker;
     }
 
     private ScrollViewer TableView(Table table)
@@ -152,8 +165,8 @@ internal sealed class MarkdownView(Action<string> followLink)
                 }
                 Border box = new()
                 {
-                    Background = row.IsHeader ? shade : Brushes.White,
-                    BorderBrush = line,
+                    Background = row.IsHeader ? palette["Panel"] : palette["Paper"],
+                    BorderBrush = palette["Rule"],
                     BorderThickness = new Thickness(column == 0 ? 0 : 1, grid.RowDefinitions.Count == 1 ? 0 : 1, 0, 0),
                     Padding = new Thickness(14, 9), Child = content
                 };
@@ -168,7 +181,7 @@ internal sealed class MarkdownView(Action<string> followLink)
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
             Content = new Border
             {
-                BorderBrush = line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8),
+                BorderBrush = palette["Rule"], BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8),
                 ClipToBounds = true, Child = grid
             }
         };
@@ -178,7 +191,7 @@ internal sealed class MarkdownView(Action<string> followLink)
     {
         SelectableTextBlock text = new()
         {
-            TextWrapping = TextWrapping.Wrap, FontSize = 16, LineHeight = 26, Foreground = body
+            TextWrapping = TextWrapping.Wrap, FontSize = 16, LineHeight = 26, Foreground = palette["Body"]
         };
         if (content is null)
         {
@@ -224,7 +237,7 @@ internal sealed class MarkdownView(Action<string> followLink)
                         EmphasisInline { DelimiterCount: 2 } => new Bold(),
                         EmphasisInline => new Italic(),
                         LinkInline { IsImage: true } => new Italic(),
-                        LinkInline => new Underline { Foreground = accent },
+                        LinkInline => new Underline { Foreground = palette["Accent"] },
                         _ => new Span()
                     };
                     int start = offset;
@@ -250,12 +263,12 @@ internal sealed class MarkdownView(Action<string> followLink)
                 if (item is CodeInline)
                 {
                     run.FontFamily = monospace;
-                    run.Background = tint;
-                    run.Foreground = accent;
+                    run.Background = palette["QuotePaper"];
+                    run.Foreground = palette["Accent"];
                 }
                 if (item is AutolinkInline auto)
                 {
-                    run.Foreground = accent;
+                    run.Foreground = palette["Accent"];
                     run.TextDecorations = TextDecorations.Underline;
                     links.Add((offset, offset + value.Length, auto.Url));
                 }

@@ -10,6 +10,8 @@ Choose **Read** for a rendered page or **Source** to edit the original Markdown.
 
 Select a heading in the **Outline** to jump to it. Use the controls below the document to zoom, or select the percentage to reset the size.
 
+Choose the half-filled circle beside **Split** to switch between **Slate Light**, **Slate Dark**, and **Indigo**.
+
 ## Keyboard shortcuts
 
 | Action | Windows and Linux | macOS |

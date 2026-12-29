@@ -15,6 +15,7 @@ internal static class FilePrompt
     {
         Window prompt = new()
         {
+            RequestedThemeVariant = owner.ActualThemeVariant,
             Title = "SlateMD", Width = 440, SizeToContent = SizeToContent.Height, CanResize = false,
             ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner
         };

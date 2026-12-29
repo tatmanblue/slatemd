@@ -4,7 +4,10 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Xunit;
 
@@ -138,6 +141,45 @@ public sealed class EditorTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task ThemeSwitchKeepsUnsavedSourceSelectionAndPreview()
+    {
+        string original = await File.ReadAllTextAsync(MarkdownFile.WelcomePath, TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(FilePath, original, TestContext.Current.CancellationToken);
+        MainWindow window = new(FilePath);
+        window.Show();
+        try
+        {
+            await window.InitialLoad;
+            Assert.True(window.LightTheme.IsChecked);
+            window.SetMode(DocumentMode.Split);
+            window.Editor.Document.Insert(window.Editor.Text.Length, "\n");
+            window.Editor.Select(2, 7);
+            SelectableTextBlock heading = window.Page.GetVisualDescendants().OfType<SelectableTextBlock>().First();
+            Color initial = Assert.IsAssignableFrom<ISolidColorBrush>(heading.Foreground).Color;
+            Point point = window.ThemeButton.TranslatePoint(new Point(15, 15), window)!.Value;
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            Assert.True(window.ThemeButton.Flyout!.IsOpen);
+            window.DarkTheme.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            window.ThemeButton.Flyout.Hide();
+            Assert.True(window.DarkTheme.IsChecked);
+            Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
+            Assert.NotEqual(initial, Assert.IsAssignableFrom<ISolidColorBrush>(heading.Foreground).Color);
+            window.IndigoTheme.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
+            Assert.True(window.IndigoTheme.IsChecked);
+            Assert.Equal("Welcome", window.Editor.SelectedText);
+            Assert.True(window.DirtyDot.IsVisible);
+            window.Editor.Undo();
+            Assert.Equal(original, window.Editor.Text);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public async Task ExplicitReadOnlyAndLayoutPreferencesSurviveStartup()
     {
         string settings = Path.Combine(folder.FullName, "settings.json");
@@ -146,6 +188,7 @@ public sealed class EditorTests : IDisposable
         first.Show();
         await first.InitialLoad;
         first.SetMode(DocumentMode.Split);
+        first.ApplyTheme(ColorTheme.SlateDark);
         first.Editor.WordWrap = false;
         first.Close();
 
@@ -155,6 +198,7 @@ public sealed class EditorTests : IDisposable
         {
             await next.InitialLoad;
             Assert.True(next.Reader.IsVisible && next.Editor.IsVisible);
+            Assert.True(next.DarkTheme.IsChecked);
             Assert.False(next.Editor.WordWrap);
             Assert.True(next.Editor.IsReadOnly);
             next.ApplyFormat("**");

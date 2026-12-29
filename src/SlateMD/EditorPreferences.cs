@@ -5,6 +5,9 @@ namespace SlateMD;
 
 internal sealed record EditorPreferences
 {
+    [JsonConverter(typeof(JsonStringEnumConverter<ColorTheme>))]
+    public ColorTheme Theme { get; init; }
+
     [JsonConverter(typeof(JsonStringEnumConverter<DocumentMode>))]
     public DocumentMode Mode { get; init; }
     public double SplitFraction { get; init; } = 0.5;

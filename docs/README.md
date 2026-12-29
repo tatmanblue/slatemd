@@ -2,7 +2,11 @@
 
 SlateMD is a Markdown editor and viewer for Windows, macOS and Linux. It uses Avalonia, AvaloniaEdit and Markdig.
 
-![SlateMD in Split mode with the source and preview side by side](SlateMD.png)
+| Slate Light (default) | Slate Dark |
+| --- | --- |
+| ![Light theme with source and preview side by side](SlateMD.png) | ![Dark theme with source and preview side by side](SlateMD-Dark.png) |
+
+Use the half-filled circle beside **Split** to choose **Slate Light**, **Slate Dark**, or the original **Indigo** palette. The theme changes immediately across all three modes. SlateMD remembers your choice when you close the app.
 
 ## Editing a document
 

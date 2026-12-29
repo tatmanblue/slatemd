@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.Styling;
 using AvaloniaEdit.Highlighting;
 using Markdig.Syntax;
 
@@ -20,6 +21,8 @@ public sealed partial class MainWindow : Window
     private readonly string? preferencesPath;
     private readonly bool initialReadOnly;
     private readonly FontFamily sourceFont;
+    private readonly ThemePalette palette;
+    private ColorTheme theme;
     private DocumentMode preferredMode;
     private readonly DispatcherTimer previewTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private DocumentSession session = new();
@@ -53,13 +56,9 @@ public sealed partial class MainWindow : Window
             Editor.FontFamily = FontFamily;
         }
         Editor.SyntaxHighlighting = HighlightingManager.Instance.GetDefinition("MarkDown");
-        Editor.SyntaxHighlighting.GetNamedColor("Heading").Foreground = new SimpleHighlightingBrush(Color.Parse("#4845BB"));
-        Editor.SyntaxHighlighting.GetNamedColor("BlockQuote").Foreground = new SimpleHighlightingBrush(Color.Parse("#507775"));
-        Editor.SyntaxHighlighting.GetNamedColor("Link").Foreground = new SimpleHighlightingBrush(Color.Parse("#2D62A6"));
-        Editor.SyntaxHighlighting.GetNamedColor("Code").Foreground = new SimpleHighlightingBrush(Color.Parse("#964571"));
         Editor.TextArea.TextView.Margin = new Thickness(10, 0, 0, 0);
-        Editor.TextArea.SelectionBrush = Brush.Parse("#CCD3FF");
-        Editor.TextArea.SelectionForeground = Brush.Parse("#19243B");
+        palette = new ThemePalette(Resources);
+        ApplyTheme(preferences.Theme);
         Editor.Document = session.Buffer;
         Editor.TextChanged += SourceChanged;
         Editor.TextArea.Caret.PositionChanged += (_, _) => UpdateCaret();
@@ -80,7 +79,7 @@ public sealed partial class MainWindow : Window
                 RememberDivider();
                 new EditorPreferences
                 {
-                    Mode = preferredMode, SplitFraction = splitFraction, Outline = outlineRequested,
+                    Theme = theme, Mode = preferredMode, SplitFraction = splitFraction, Outline = outlineRequested,
                     Wrap = Editor.WordWrap, LineNumbers = Editor.ShowLineNumbers,
                     Monospace = Editor.FontFamily == sourceFont, Zoom = zoom
                 }.Save(preferencesPath);
@@ -88,6 +87,34 @@ public sealed partial class MainWindow : Window
         };
         SetMode(DocumentMode.Read);
         SetZoom(preferences.Zoom);
+    }
+
+    private void ChooseTheme(object? sender, RoutedEventArgs e) =>
+        ApplyTheme(sender == DarkTheme ? ColorTheme.SlateDark :
+            sender == IndigoTheme ? ColorTheme.Indigo : ColorTheme.SlateLight);
+
+    internal void ApplyTheme(ColorTheme selected)
+    {
+        theme = selected;
+        RequestedThemeVariant = theme == ColorTheme.SlateDark ? ThemeVariant.Dark : ThemeVariant.Light;
+        palette.Apply(theme);
+        LightTheme.IsChecked = theme == ColorTheme.SlateLight;
+        DarkTheme.IsChecked = theme == ColorTheme.SlateDark;
+        IndigoTheme.IsChecked = theme == ColorTheme.Indigo;
+        MenuItem current = DarkTheme.IsChecked ? DarkTheme : IndigoTheme.IsChecked ? IndigoTheme : LightTheme;
+        ToolTip.SetTip(ThemeButton, $"Choose theme · {current.Header}");
+
+        Editor.TextArea.SelectionBrush = palette["TextSelection"];
+        Editor.TextArea.SelectionForeground = palette["Ink"];
+        void Highlight(string element, string color) =>
+            Editor.SyntaxHighlighting.GetNamedColor(element).Foreground = new SimpleHighlightingBrush(palette[color].Color);
+        Highlight("Heading", "SourceHeading");
+        Highlight("BlockQuote", "SourceQuote");
+        Highlight("Link", "SourceLink");
+        Highlight("Image", "SourceQuote");
+        Highlight("Code", "SourceCode");
+        Editor.SyntaxHighlighting.GetNamedColor("LineBreak").Background = new SimpleHighlightingBrush(palette["Selected"].Color);
+        Editor.TextArea.TextView.Redraw();
     }
 
     private void SetDocument(DocumentSession next, DocumentMode nextMode)
@@ -162,9 +189,9 @@ public sealed partial class MainWindow : Window
     private void AdjustLayout()
     {
         double width = ClientSize.Width;
-        Wordmark.IsVisible = width >= 810;
-        FileLabel.IsVisible = width >= 760;
-        Logo.IsVisible = BrandDivider.IsVisible = width >= 710;
+        Wordmark.IsVisible = width >= 880;
+        FileLabel.IsVisible = width >= 825;
+        Logo.IsVisible = BrandDivider.IsVisible = width >= 760;
         WordCount.IsVisible = width >= 830;
         FontButton.IsVisible = width >= 730;
         Sidebar.IsVisible = outlineRequested && width >= SIDEBAR_BREAKPOINT;
@@ -202,7 +229,7 @@ public sealed partial class MainWindow : Window
 
     private void Render(MarkdownDocument document)
     {
-        MarkdownView view = new(FollowLink);
+        MarkdownView view = new(FollowLink, palette);
         if (Reader.IsVisible)
         {
             Page.Child = view.Render(document);
@@ -261,7 +288,7 @@ public sealed partial class MainWindow : Window
         StatusLabel.Text = externalChange ? "Changed on disk" : dirty ? "Unsaved changes" :
             session.IsReadOnly ? "Read-only" : mode == DocumentMode.Read ? "Reading" :
             session.Path is null ? "New document" : "Saved";
-        StatusLabel.Foreground = externalChange ? Brushes.Firebrick : Brush.Parse("#485878");
+        StatusLabel.Foreground = externalChange ? palette["ErrorText"] : palette["Muted"];
         EncodingLabel.Text = $"{session.EncodingName}   {session.NewLineName}";
         WrapButton.Classes.Set("current", Editor.WordWrap);
         FontButton.Classes.Set("current", Editor.FontFamily == sourceFont);
@@ -290,7 +317,7 @@ public sealed partial class MainWindow : Window
         {
             Outline.Children.Add(new TextBlock
             {
-                Margin = new Thickness(12, 8), Text = "No headings", Foreground = Brushes.SlateGray
+                Margin = new Thickness(12, 8), Text = "No headings", Foreground = palette["Muted"]
             });
             return;
         }
