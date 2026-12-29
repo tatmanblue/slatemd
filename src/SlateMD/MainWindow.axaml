@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="SlateMD.MainWindow" Title="SlateMD"
+        x:Class="SlateMD.MainWindow" Title="SlateMD" Icon="/Assets/SlateMD.ico"
         Width="1100" Height="780" MinWidth="640" MinHeight="420"
         WindowStartupLocation="CenterScreen"
         Background="White" Foreground="#1C263C"

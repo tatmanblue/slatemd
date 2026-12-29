@@ -4,6 +4,27 @@ SlateMD opens local Markdown files in a read-only desktop window on Windows, mac
 
 ![The document outline and reading area in SlateMD](SlateMD.png)
 
+## Install as a desktop app
+
+Install the .NET 11 SDK to build from source. From the repository root, run the following command in **Git Bash** on Windows or **Terminal** on macOS. Both platforms use the same Bash installer.
+
+```bash
+bash scripts/install.sh
+```
+
+| Platform | Install location | How to launch |
+| --- | --- | --- |
+| Windows | `%LOCALAPPDATA%\Programs\SlateMD` | Search for **SlateMD** in the Start menu |
+| macOS | `~/Applications/SlateMD.app` | Open **SlateMD** in your home folder's Applications directory in Finder |
+
+The installer selects the current architecture and publishes a self-contained Release build. It runs under your account and leaves your default Markdown app unchanged. Windows uses the `create-shortcut` tool included with Git for Windows. On macOS the installer applies a local ad hoc signature to the app bundle. The bundle is intended for local use and hasn't been notarized by Apple.
+
+To install a build you already have in `artifacts/<runtime>/`, use `bash scripts/install.sh --no-build`. This skips the SDK step. Keep the repository's scripts and `src/SlateMD/Assets/` alongside the artifacts.
+
+**Update** by closing SlateMD and rerunning the installer. It replaces the installed app directory, so keep your own documents elsewhere.
+
+**Uninstall** by deleting the app directory listed above. On Windows, also delete the SlateMD shortcut in the Start menu. You can find it by pressing Win+R and entering `shell:programs`.
+
 ## Run from source
 
 Install the .NET 11 SDK. Run these commands from the repository root.
@@ -42,10 +63,10 @@ The tests cover file access, rendering and navigation using Avalonia's headless 
 
 ## Publish
 
-The PowerShell script creates a self-contained folder under `artifacts/` for each requested runtime. The target computer does not need a separate .NET installation.
+To build without installing, pass one or more space-separated runtime identifiers. Each published folder under `artifacts/` includes its own .NET runtime.
 
-```powershell
-./scripts/Publish.ps1 -Runtime win-x64,osx-arm64,osx-x64,linux-x64
+```bash
+bash scripts/publish.sh win-x64 osx-arm64 osx-x64 linux-x64
 ```
 
 You can also publish one runtime directly with the .NET CLI.
@@ -57,8 +78,9 @@ dotnet publish src/SlateMD -c Release -r osx-arm64 --self-contained true -o arti
 | Target | Runtime | Executable |
 | --- | --- | --- |
 | Windows x64 | `win-x64` | `SlateMD.exe` |
+| Windows Arm64 | `win-arm64` | `SlateMD.exe` |
 | Apple Silicon | `osx-arm64` | `SlateMD` |
 | Intel Mac | `osx-x64` | `SlateMD` |
 | Linux x64 | `linux-x64` | `SlateMD` |
 
-Keep the published folder together. On macOS or Linux, run `./SlateMD` from that folder. If copying from Windows removed execute permissions, run `chmod +x SlateMD` first. These are unpackaged builds. The script does not create an installer or signed macOS app bundle.
+Keep the published folder together. To launch directly on macOS or Linux, run `./SlateMD` from that folder. If copying from Windows removed execute permissions, run `chmod +x SlateMD` first. The install script sets this permission when creating a Mac app.
