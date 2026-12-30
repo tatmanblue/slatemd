@@ -96,7 +96,8 @@ if [[ $runtime == osx-* ]]; then
     chmod +x "$app/Contents/MacOS/SlateMD"
     touch "$app/$marker"
     plutil -lint "$app/Contents/Info.plist"
-    codesign --force --sign - "$app" || die "Signing failed. SlateMD was not installed."
+    # codesign treats every file in Contents/MacOS as nested code, including .NET DLLs.
+    codesign --force --deep --sign - "$app" || die "Signing failed. SlateMD was not installed."
     codesign --verify "$app" || die "Signature verification failed. SlateMD was not installed."
 else
     app="$stage/SlateMD"
